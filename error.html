@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem 1rem;">
+    <h1>Access Requests</h1>
+    <p style="opacity: 0.7;">Manage who can view your academic profile</p>
+    <div style="margin-top: 1rem;">
+        <a href="{{ url_for('view_public_profile', uei_id=session.username) }}" target="_blank" style="color: var(--secondary); text-decoration: none; font-size: 0.9rem; font-weight: 600;">
+            <i class="fas fa-external-link-alt"></i> Preview how others see your profile
+        </a>
+    </div>
+</div>
+
+<div style="max-width: 1000px; margin: 0 auto;">
+    <!-- Pending Requests -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;">Pending Requests</h3>
+        {% if pending %}
+            {% for req in pending %}
+            <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h4 style="color: #fbbf24;">{{ req.requester_name }}</h4>
+                        <p style="opacity: 0.8; margin: 0.5rem 0;">
+                            <strong>Type:</strong> 
+                            <span style="background: {% if req.requester_role == 'public_guest' %}#22c55e{% else %}var(--primary){% endif %}; padding: 0.2rem 0.5rem; border-radius: 0.3rem; font-size: 0.8rem;">
+                                {{ req.request_type.title() }}
+                            </span>
+                            <span style="margin-left: 0.5rem; opacity: 0.7;">
+                                {% if req.requester_role == 'public_guest' %}
+                                    Public Guest Verification
+                                {% else %}
+                                    {{ req.requester_role.replace('_', ' ').title() }}
+                                {% endif %}
+                            </span>
+                        </p>
+                        {% if req.duration and req.duration != 'permanent' %}
+                        <p style="opacity: 0.8; margin: 0.5rem 0;">
+                            <strong>Duration:</strong> {{ req.duration.replace('days', ' days').title() }}
+                        </p>
+                        {% endif %}
+                        {% if req.purpose %}
+                        <p style="opacity: 0.7; font-size: 0.9rem;">
+                            <strong>Purpose:</strong> {{ req.purpose }}
+                        </p>
+                        {% endif %}
+                        <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 0.5rem;">
+                            Requested: {{ req.created_at.strftime('%Y-%m-%d %H:%M') if req.created_at else 'N/A' }}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('handle_access_request', request_id=req._id, action='approve') }}" 
+                           class="btn btn-success" style="text-decoration: none; background: #22c55e; color: white; padding: 0.5rem 1rem; border-radius: 0.5rem;">
+                            Approve
+                        </a>
+                        <a href="{{ url_for('handle_access_request', request_id=req._id, action='reject') }}" 
+                           class="btn btn-danger" style="text-decoration: none; background: #ef4444; color: white; padding: 0.5rem 1rem; border-radius: 0.5rem;">
+                            Reject
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="opacity: 0.6; text-align: center; padding: 2rem;">No pending access requests.</p>
+        {% endif %}
+    </div>
+
+    <!-- Active/Approved Access -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;">Active Access Grants</h3>
+        {% if approved %}
+            {% for req in approved %}
+            <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h4 style="color: #22c55e;">{{ req.requester_name }}</h4>
+                        <p style="opacity: 0.8; margin: 0.5rem 0;">
+                            <strong>Access Type:</strong> {{ req.request_type.title() }}
+                            {% if req.duration and req.duration != 'permanent' %}
+                            | <strong>Duration:</strong> {{ req.duration.replace('days', ' days') }}
+                            {% endif %}
+                        </p>
+                        {% if req.expires_at %}
+                            {% if req.expires_at > now %}
+                            <p style="color: #fbbf24; font-size: 0.9rem;">
+                                Expires: {{ req.expires_at.strftime('%Y-%m-%d') }}
+                            </p>
+                            {% else %}
+                            <p style="color: #ef4444; font-size: 0.9rem;">
+                                Expired: {{ req.expires_at.strftime('%Y-%m-%d') }}
+                            </p>
+                            {% endif %}
+                        {% else %}
+                            <p style="opacity: 0.6; font-size: 0.9rem;">No expiry (Permanent)</p>
+                        {% endif %}
+                        <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 0.5rem;">
+                            Approved: {{ req.updated_at.strftime('%Y-%m-%d') if req.updated_at else 'N/A' }}
+                        </p>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end;">
+                        <a href="{{ url_for('handle_access_request', request_id=req._id, action='revoke') }}" 
+                           class="btn btn-danger" style="text-decoration: none; background: #ef4444; color: white; padding: 0.5rem 1rem; border-radius: 0.5rem;"
+                           onclick="return confirm('Are you sure you want to revoke access?')">
+                            Revoke Access
+                        </a>
+                        {% if req.expires_at and req.expires_at > now %}
+                        <form action="{{ url_for('extend_access', request_id=req._id) }}" method="POST" style="margin: 0;">
+                            <select name="extension_days" style="padding: 0.3rem; font-size: 0.8rem;" onchange="this.form.submit()">
+                                <option value="">Extend...</option>
+                                <option value="7">+7 days</option>
+                                <option value="30">+30 days</option>
+                                <option value="90">+90 days</option>
+                            </select>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="opacity: 0.6; text-align: center; padding: 2rem;">No active access grants.</p>
+        {% endif %}
+    </div>
+
+    <!-- Expired Access -->
+    {% if expired %}
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;">Expired Access</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Institution</th>
+                        <th>Type</th>
+                        <th>Expired On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in expired %}
+                    <tr style="opacity: 0.6;">
+                        <td>{{ req.requester_name }}</td>
+                        <td>{{ req.request_type.title() }}</td>
+                        <td>{{ req.expires_at.strftime('%Y-%m-%d') if req.expires_at else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Rejected Access -->
+    {% if rejected %}
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Rejected Requests</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Institution</th>
+                        <th>Type</th>
+                        <th>Rejected On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in rejected %}
+                    <tr style="opacity: 0.6;">
+                        <td>{{ req.requester_name }}</td>
+                        <td>{{ req.request_type.title() }}</td>
+                        <td>{{ req.updated_at.strftime('%Y-%m-%d') if req.updated_at else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

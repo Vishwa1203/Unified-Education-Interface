@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem 1rem;">
+    <h1>System Audit Logs</h1>
+    <p style="opacity: 0.7;">Complete audit trail of system activities</p>
+</div>
+
+<!-- Stats Overview -->
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; max-width: 1000px; margin: 0 auto 2rem;">
+    <div class="glass-card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="font-size: 2.5rem; color: var(--secondary);">{{ stats.total_events }}</h2>
+        <p style="font-size: 0.9rem;">Total Events</p>
+    </div>
+    <div class="glass-card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="font-size: 2.5rem; color: var(--primary);">{{ stats.login_events }}</h2>
+        <p style="font-size: 0.9rem;">Logins</p>
+    </div>
+    <div class="glass-card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="font-size: 2.5rem; color: var(--accent);">{{ stats.access_events }}</h2>
+        <p style="font-size: 0.9rem;">Access Events</p>
+    </div>
+    <div class="glass-card" style="text-align: center; padding: 1.5rem;">
+        <h2 style="font-size: 2.5rem; color: #22c55e;">{{ stats.verification_events }}</h2>
+        <p style="font-size: 0.9rem;">Verifications</p>
+    </div>
+</div>
+
+<!-- Audit Log Table -->
+<div style="max-width: 1200px; margin: 0 auto;" class="glass-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3>Recent Activity (Last 100 events)</h3>
+        <a href="{{ url_for('export_data') }}?type=audit_logs" class="btn btn-primary" style="text-decoration: none; padding: 0.4rem 1rem; font-size: 0.9rem;">
+            Export Logs
+        </a>
+    </div>
+    
+    {% if logs %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Event Type</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="font-size: 0.85rem; white-space: nowrap;">
+                        {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'N/A' }}
+                    </td>
+                    <td>
+                        <span style="background: 
+                            {% if 'login' in log.event_type %}var(--primary)
+                            {% elif 'access' in log.event_type %}#fbbf24
+                            {% elif 'verified' in log.event_type or 'approved' in log.event_type %}#22c55e
+                            {% elif 'rejected' in log.event_type or 'failed' in log.event_type %}#ef4444
+                            {% else %}var(--secondary){% endif %}; 
+                            padding: 0.2rem 0.5rem; border-radius: 0.3rem; font-size: 0.75rem;">
+                            {{ log.event_type.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td>{{ log.user }}</td>
+                    <td>{{ log.role }}</td>
+                    <td style="font-size: 0.85rem; max-width: 300px; overflow: hidden; text-overflow: ellipsis;">
+                        {% if log.details %}
+                            {% if log.details.uei_id %}
+                            UEI: {{ log.details.uei_id }}
+                            {% endif %}
+                            {% if log.details.username %}
+                            User: {{ log.details.username }}
+                            {% endif %}
+                            {% if log.details.course %}
+                            Course: {{ log.details.course }}
+                            {% endif %}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 0.85rem; font-family: monospace;">{{ log.ip_address or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="opacity: 0.6; text-align: center; padding: 3rem;">No audit logs found.</p>
+    {% endif %}
+</div>
+{% endblock %}

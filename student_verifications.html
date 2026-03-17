@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding-top: 5rem;">
+    <h1 style="font-size: 6rem; color: var(--accent);">{{ code }}</h1>
+    <h2 style="margin: 1rem 0;">{{ message }}</h2>
+    <p style="opacity: 0.7; margin-bottom: 2rem;">
+        {% if code == 404 %}
+            The page you are looking for does not exist.
+        {% elif code == 500 %}
+            Something went wrong on our end. Please try again later.
+        {% else %}
+            An unexpected error occurred.
+        {% endif %}
+    </p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary" style="text-decoration: none;">
+        ← Go Back Home
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem 1rem;">
+    <h1>Admin Dashboard</h1>
+    <p style="opacity: 0.7;">System overview and management</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+    <div class="glass-card" style="text-align: center;">
+        <h2 style="font-size: 3rem; color: var(--secondary);">{{ stats.total_students }}</h2>
+        <p>Total Students</p>
+    </div>
+    <div class="glass-card" style="text-align: center;">
+        <h2 style="font-size: 3rem; color: var(--primary);">{{ stats.total_schools }}</h2>
+        <p>Schools</p>
+    </div>
+    <div class="glass-card" style="text-align: center;">
+        <h2 style="font-size: 3rem; color: var(--accent);">{{ stats.total_colleges }}</h2>
+        <p>Colleges</p>
+    </div>
+    <div class="glass-card" style="text-align: center;">
+        <h2 style="font-size: 3rem; color: #22c55e;">{{ stats.total_admins }}</h2>
+        <p>Admins</p>
+    </div>
+</div>
+
+<!-- Pending Verifications Alert -->
+{% if stats.pending_institution_verifications > 0 %}
+<div style="max-width: 1000px; margin: 2rem auto 0;">
+    <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 1rem 1.5rem; border-radius: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+        <span>⚠️ {{ stats.pending_institution_verifications }} institution(s) pending verification</span>
+        <a href="{{ url_for('institution_verifications') }}" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.9rem; text-decoration: none;">Review</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="glass-card" style="max-width: 1000px; margin: 2rem auto;">
+    <h3 style="margin-bottom: 1.5rem;">Quick Actions</h3>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ url_for('manage_users') }}" class="btn btn-primary" style="text-decoration: none;">
+            Manage Users
+        </a>
+        <a href="{{ url_for('all_students') }}" class="btn btn-primary" style="text-decoration: none;">
+            All Students
+        </a>
+        <a href="{{ url_for('institution_verifications') }}" class="btn btn-primary" style="text-decoration: none;">
+            Verify Institutions
+        </a>
+        <a href="{{ url_for('system_logs') }}" class="btn btn-primary" style="text-decoration: none;">
+            System Logs
+        </a>
+        <a href="{{ url_for('export_data') }}?type=students" class="btn btn-primary" style="text-decoration: none;">
+            Export Students
+        </a>
+        <a href="{{ url_for('export_data') }}?type=users" class="btn btn-primary" style="text-decoration: none;">
+            Export Users
+        </a>
+        <a href="{{ url_for('export_data') }}?type=access_requests" class="btn btn-primary" style="text-decoration: none;">
+            Export Access Logs
+        </a>
+        <a href="{{ url_for('export_data') }}?type=verifications" class="btn btn-primary" style="text-decoration: none;">
+            Export Verifications
+        </a>
+    </div>
+</div>
+
+<!-- System Overview -->
+<div style="max-width: 1000px; margin: 2rem auto;" class="glass-card">
+    <h3 style="margin-bottom: 1.5rem;">System Overview</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.75rem; text-align: center;">
+            <h4 style="color: #fbbf24;">{{ stats.pending_institution_verifications or 0 }}</h4>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Pending Institution Verifications</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.75rem; text-align: center;">
+            <h4 style="color: #a855f7;">{{ stats.pending_access_requests or 0 }}</h4>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Pending Access Requests</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.75rem; text-align: center;">
+            <h4 style="color: #6366f1;">{{ stats.pending_education_verifications or 0 }}</h4>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Pending Education Verifications</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.75rem; text-align: center;">
+            <h4 style="color: #10b981;">{{ stats.pending_public_verifications or 0 }}</h4>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Pending Public Verifications</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Registrations -->
+<div class="glass-card" style="max-width: 1000px; margin: 2rem auto;">
+    <h3 style="margin-bottom: 1.5rem;">Recent Student Registrations</h3>
+    {% if stats.recent_students %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>UEI ID</th>
+                    <th>School</th>
+                    <th>10th Marks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stats.recent_students %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td style="color: var(--secondary); font-weight: 600;">{{ s.uei_id }}</td>
+                    <td>{{ s.class_10.school_name if s.class_10 else 'N/A' }}</td>
+                    <td>{{ s.class_10.marks if s.class_10 else 'N/A' }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="opacity: 0.6; text-align: center;">No students registered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

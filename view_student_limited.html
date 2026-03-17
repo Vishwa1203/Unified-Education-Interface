@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding-top: 3rem;">
+    <h1>Access Portal</h1>
+    <p style="opacity: 0.7; font-size: 1.1rem; margin-bottom: 2rem;">Sign in to your UEI account</p>
+    
+    <div style="max-width: 400px; margin: 0 auto;" class="glass-card">
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="input-group">
+                <label>UEI ID or Username</label>
+                <input type="text" name="username" placeholder="Enter your ID" required autofocus>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+        </form>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p style="font-size: 0.85rem; opacity: 0.6;">
+                <strong>Demo Credentials:</strong><br>
+                School: school_admin / password123<br>
+                College: college_admin / password123<br>
+                Admin: super_admin / admin123
+            </p>
+        </div>
+    </div>
+    
+    <p style="margin-top: 1.5rem;">
+        <a href="{{ url_for('index') }}" style="color: var(--secondary);">← Back to Home</a>
+    </p>
+</div>
+{% endblock %}

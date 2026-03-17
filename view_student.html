@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero">
+    <h1>Education Reimagined.</h1>
+    <p style="opacity: 0.7; font-size: 1.2rem; max-width: 600px; margin: 0 auto 2rem;">A secure, unified platform for
+        student academic records and achievements from 10th grade through higher education.</p>
+
+    <div style="max-width: 400px; margin: 0 auto;" class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Access Portal</h3>
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="input-group">
+                <label>UEI ID or Username</label>
+                <input type="text" name="username" placeholder="Enter your ID" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+        </form>
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 0.8rem;">Verify student credentials?</p>
+            <a href="{{ url_for('public_search') }}" class="btn" style="width: 100%; border: 1px solid var(--secondary); text-decoration: none; display: inline-block; text-align: center;">Public Search Portal</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="glass-card">
+        <h3>For Schools</h3>
+        <p style="opacity: 0.7; margin-top: 1rem;">Initialize UEI records for 10th-grade students and secure their
+            academic foundation.</p>
+    </div>
+    <div class="glass-card">
+        <h3>For Students</h3>
+        <p style="opacity: 0.7; margin-top: 1rem;">Manage your profile, track achievements, and share your verified
+            portfolio.</p>
+    </div>
+    <div class="glass-card">
+        <h3>For Colleges</h3>
+        <p style="opacity: 0.7; margin-top: 1rem;">Access verified academic history and contribute to the student's
+            educational journey.</p>
+    </div>
+</div>
+{% endblock %}

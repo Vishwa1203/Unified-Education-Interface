@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem 1rem;">
+    <h1>Institution Verifications</h1>
+    <p style="opacity: 0.7;">Verify schools and colleges before they can use the system</p>
+</div>
+
+<div style="max-width: 1000px; margin: 0 auto;">
+    <!-- Pending Verifications -->
+    <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1.5rem;">Pending Verifications</h3>
+        {% if pending %}
+            {% for inst in pending %}
+            <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h4 style="color: #fbbf24;">{{ inst.full_name }}</h4>
+                        <p style="opacity: 0.8; margin: 0.5rem 0;">
+                            <strong>Username:</strong> {{ inst.username }} | 
+                            <strong>Type:</strong> {{ inst.role.replace('_', ' ').title() }}
+                        </p>
+                        <p style="opacity: 0.8; margin: 0.5rem 0;">
+                            <strong>Email:</strong> {{ inst.email or 'N/A' }}
+                        </p>
+                        <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 0.5rem;">
+                            Submitted on: {{ inst.submitted_at.strftime('%Y-%m-%d %H:%M') if inst.submitted_at else 'N/A' }}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('verify_institution', username=inst.username, action='verify') }}" 
+                           class="btn btn-success" style="text-decoration: none; background: #22c55e; color: white; padding: 0.5rem 1rem; border-radius: 0.5rem;">
+                            Verify
+                        </a>
+                        <a href="{{ url_for('verify_institution', username=inst.username, action='reject') }}" 
+                           class="btn btn-danger" style="text-decoration: none; background: #ef4444; color: white; padding: 0.5rem 1rem; border-radius: 0.5rem;">
+                            Reject
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="opacity: 0.6; text-align: center; padding: 2rem;">No pending institution verifications.</p>
+        {% endif %}
+    </div>
+
+    <!-- Verified Institutions -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Verified Institutions</h3>
+        {% if verified %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Type</th>
+                            <th>Email</th>
+                            <th>Verified On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inst in verified %}
+                        <tr>
+                            <td>{{ inst.full_name }}</td>
+                            <td>{{ inst.username }}</td>
+                            <td>{{ inst.role.replace('_', ' ').title() }}</td>
+                            <td>{{ inst.email or 'N/A' }}</td>
+                            <td>{{ inst.verified_at.strftime('%Y-%m-%d') if inst.verified_at else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="opacity: 0.6; text-align: center; padding: 2rem;">No verified institutions yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

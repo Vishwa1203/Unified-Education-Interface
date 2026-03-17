@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="padding: 2rem 1rem;">
+    <h1>College Administration</h1>
+    <p style="opacity: 0.7;">Search students and update academic records</p>
+    <div style="margin-top: 1rem;">
+        <span style="background: rgba(168, 85, 247, 0.2); padding: 0.5rem 1rem; border-radius: 1rem;">
+            Managed: {{ stats.total_managed }} | Courses: {{ stats.active_courses }} | Accessible: {{ stats.accessible_students }}
+        </span>
+    </div>
+</div>
+
+{% if stats.pending_verifications > 0 %}
+<div style="max-width: 1200px; margin: 0 auto 1.5rem;">
+    <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 1rem 1.5rem; border-radius: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+        <span>⚠️ {{ stats.pending_verifications }} education record(s) pending student verification</span>
+    </div>
+</div>
+{% endif %}
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1200px; margin: 0 auto;">
+    <!-- Search Student -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Search Student</h3>
+        <form method="GET" action="{{ url_for('college_dashboard') }}">
+            <div class="input-group">
+                <label>Search by Name, UEI ID, or Aadhar</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" name="q" value="{{ search_query }}" 
+                           placeholder="Enter search term..." style="flex: 1;">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </div>
+        </form>
+        
+        {% if search_results %}
+        <div style="margin-top: 1.5rem;">
+            <h4>Search Results</h4>
+            {% for s in search_results %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; 
+                        background: rgba(255,255,255,0.05); border-radius: 0.5rem; margin-top: 0.5rem;">
+                <div>
+                    <strong>{{ s.name }}</strong>
+                    <p style="font-size: 0.8rem; opacity: 0.7;">{{ s.uei_id }}</p>
+                </div>
+                {% if s.uei_id in accessible_students %}
+                <a href="{{ url_for('view_student_college', uei_id=s.uei_id) }}" 
+                   class="btn btn-primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; text-decoration: none;">
+                    View Full
+                </a>
+                {% else %}
+                <form action="{{ url_for('college_request_access') }}" method="POST" style="margin: 0;">
+                    <input type="hidden" name="uei_id" value="{{ s.uei_id }}">
+                    <input type="hidden" name="duration" value="30days">
+                    <button type="submit" class="btn btn-primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">
+                        Request Access
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Update Marks Form -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem;">Update Academic Record</h3>
+        <form action="{{ url_for('update_marks') }}" method="POST">
+            <div class="input-group">
+                <label>Student UEI ID *</label>
+                <input type="text" name="uei_id" placeholder="UEI-2024-XXXXX" required>
+            </div>
+            <div class="input-group">
+                <label>Current Course / Level *</label>
+                <select name="course" id="courseSelect" onchange="updateSemesterOptions()" required>
+                    <option value="">Select Course</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="B.Tech">B.Tech</option>
+                    <option value="M.Tech">M.Tech</option>
+                    <option value="PhD">PhD</option>
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="input-group">
+                    <label>Academic Year *</label>
+                    <input type="text" name="year" placeholder="2024-25" required>
+                </div>
+                <div class="input-group">
+                    <label>Semester / Year</label>
+                    <select name="semester" id="semesterSelect">
+                        <option value="">Select</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Performance / Marks *</label>
+                <input type="text" name="marks" placeholder="e.g., 9.5 GPA or 850/1000" required>
+            </div>
+            <div class="input-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="Active">Active</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Discontinued">Discontinued</option>
+                    <option value="On Hold">On Hold</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Student Feedback (Internal)</label>
+                <textarea name="feedback" rows="3" placeholder="Performance, discipline, attendance, etc."></textarea>
+            </div>
+            <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <p style="font-size: 0.85rem; opacity: 0.9; margin: 0;">
+                    Note: Student approval is required before the record appears in their profile.
+                </p>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Submit for Student Verification</button>
+        </form>
+    </div>
+</div>
+
+<!-- Managed Students List -->
+<div style="max-width: 1100px; margin: 3rem auto 0;" class="glass-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h3>Students Under Your Institution</h3>
+        <div class="search-bar" style="margin-bottom: 0;">
+            <input type="text" id="studentSearch" onkeyup="searchTable()" placeholder="Search by name or UEI ID...">
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th onclick="sortTable(0)" class="sort-icon">Name</th>
+                    <th onclick="sortTable(1)" class="sort-icon">UEI ID</th>
+                    <th>Recent Course</th>
+                    <th onclick="sortTable(3)" class="sort-icon">Recent Marks</th>
+                    <th>Year</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                {% set last_record = s.academic_history | selectattr('institution', 'equalto', session.username) | list | last %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td style="color: var(--secondary); font-weight: 600;">{{ s.uei_id }}</td>
+                    <td>{{ last_record.course if last_record else 'N/A' }}</td>
+                    <td>{{ last_record.marks if last_record else 'N/A' }}</td>
+                    <td>{{ last_record.year if last_record else 'N/A' }}</td>
+                    <td>
+                        <a href="{{ url_for('view_student_college', uei_id=s.uei_id) }}" 
+                           class="btn btn-primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem; text-decoration: none;">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if not students %}
+        <p style="opacity: 0.6; text-align: center; padding: 2rem;">No students registered yet. Use the search to find and add students.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function searchTable() {
+    let input = document.getElementById("studentSearch");
+    let filter = input.value.toUpperCase();
+    let table = document.getElementById("studentTable");
+    let tr = table.getElementsByTagName("tr");
+    for (let i = 1; i < tr.length; i++) {
+        let name = tr[i].getElementsByTagName("td")[0].textContent.toUpperCase();
+        let uei = tr[i].getElementsByTagName("td")[1].textContent.toUpperCase();
+        if (name.indexOf(filter) > -1 || uei.indexOf(filter) > -1) {
+            tr[i].style.display = "";
+        } else {
+            tr[i].style.display = "none";
+        }
+    }
+}
+
+function sortTable(n) {
+    let table = document.getElementById("studentTable");
+    let rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+    switching = true;
+    dir = "asc";
+    while (switching) {
+        switching = false;
+        rows = table.rows;
+        for (i = 1; i < (rows.length - 1); i++) {
+            shouldSwitch = false;
+            x = rows[i].getElementsByTagName("TD")[n];
+            y = rows[i + 1].getElementsByTagName("TD")[n];
+            if (dir == "asc") {
+                if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) {
+                    shouldSwitch = true;
+                    break;
+                }
+            } else if (dir == "desc") {
+                if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) {
+                    shouldSwitch = true;
+                    break;
+                }
+            }
+        }
+        if (shouldSwitch) {
+            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+            switching = true;
+            switchcount ++;
+        } else {
+            if (switchcount == 0 && dir == "asc") {
+                dir = "desc";
+                switching = true;
+            }
+        }
+    }
+}
+function updateSemesterOptions() {
+    const course = document.getElementById('courseSelect').value;
+    const semesterSelect = document.getElementById('semesterSelect');
+    
+    // Clear existing options
+    semesterSelect.innerHTML = '<option value="">Select</option>';
+    
+    let options = [];
+    if (course === "Intermediate") {
+        options = ["1st Year", "2nd Year"];
+    } else if (course === "B.Tech") {
+        options = ["1st Semester", "2nd Semester", "3rd Semester", "4th Semester", 
+                   "5th Semester", "6th Semester", "7th Semester", "8th Semester"];
+    } else if (course === "M.Tech") {
+        options = ["1st Semester", "2nd Semester", "3rd Semester", "4th Semester"];
+    } else if (course === "PhD") {
+        options = ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year"];
+    }
+    
+    options.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt;
+        option.textContent = opt;
+        semesterSelect.appendChild(option);
+    });
+}
+</script>
+{% endblock %}

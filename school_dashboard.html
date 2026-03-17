@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEI - Unified Education Interface</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="uei-badge">UEI</div>
+            <h2 style="font-weight: 800; letter-spacing: -1px;">Unified Education</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <a href="{{ url_for('public_search') }}" style="text-decoration: none; opacity: 0.8; font-weight: 600; font-size: 0.9rem;">Search Profile</a>
+            {% if session.username %}
+                <!-- Notifications Dropdown -->
+                <div class="notification-container" style="position: relative;">
+                    <a href="{{ url_for('notifications') }}" style="text-decoration: none; position: relative;">
+                        <span style="font-size: 1.3rem;">🔔</span>
+                        {% if unread_count > 0 %}
+                        <span style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; 
+                                     font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 50%; min-width: 18px; text-align: center;">
+                            {{ unread_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </div>
+                
+                <span style="opacity: 0.7;">Welcome, {{ session.name or session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-primary" style="text-decoration: none;">Logout</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer style="text-align: center; padding: 2rem; opacity: 0.5; font-size: 0.8rem;">
+        &copy; 2024 Unified Education Interface System. All rights reserved.
+    </footer>
+</body>
+</html>
